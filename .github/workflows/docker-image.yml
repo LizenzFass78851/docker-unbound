@@ -180,6 +180,14 @@ jobs:
           retention-days: 1
           compression-level: 0
 
+      - name: Test Unbound container
+        uses: ./.github/actions/container-test
+        with:
+          image: ${{ github.event_name == 'pull_request' && steps.meta.outputs.tags || format('{0}@{1}', steps.image_name_lower.outputs.full_image_name_lower, steps.prebuild.outputs.digest) }}
+          platform: ${{ matrix.arch.platform }}
+          container-name: ${{ env.CONTAINER_NAME }}
+          pull-request: ${{ github.event_name == 'pull_request' }}
+
   merge_manifests:
     needs: [prepare_matrix, build_matrix]
 
